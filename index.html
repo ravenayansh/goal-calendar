@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Momentum</title>
-<meta name="claude:search" content="Momentum, a personal monthly calendar and goal tracker. Set goals to repeat each week, reach a number or finish once, tap a day to mark progress, add plans, and log accomplishments. Red wall-calendar look with colored dots for each goal. Also a habit tracker, planner, streak tracker or achievement log.">
+<title>Goalpost</title>
+<meta name="claude:search" content="Goalpost, a personal monthly calendar and goal tracker. Set goals to repeat each week, reach a number or finish once, tap a day to mark progress, add plans, and log accomplishments. Red wall-calendar look with colored dots for each goal. Also a habit tracker, planner, streak tracker or achievement log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f5efe1;--ink:#3b2a1e;--soft:#7a6452;--line:#dccdae;--red:#3f6e47;--hot:#6b4a2f;--pink:#e7dcc2}
@@ -139,7 +139,7 @@ const dayOf=ms=>key(new Date(ms));
 function missed(g,k){if(g.xdays?.[k]&&!(g.type==='daily'?mark(g.id,k)>=g.target:g.type==='once'?!!g.doneOn:mark(g.id,k)>0))return true;if(g.type==='daily')return !!g.made&&k>=dayOf(g.made)&&k<now()&&mark(g.id,k)<g.target;if(g.type==='once')return !g.doneOn&&!!g.due&&g.due===k&&k<now();return false}
 function nudgeText(goals,T){const left=goals.filter(g=>g.type==='daily'&&mark(g.id,T)<g.target).map(g=>g.name);if(left.length)return 'Still to do today: '+left.join(', ')+'.';return goals.some(g=>g.type==='daily')?'Today’s daily goals are done.':''}
 const TOUR=[
-['[aria-label="How to use this app"]','Welcome to Momentum. Tap ? any time to see this tour again.'],
+['[aria-label="How to use this app"]','Welcome to Goalpost. Tap ? any time to see this tour again.'],
 ['#theme','Dark switches to the black and orange theme. Tap Light to go back to beige.'],
 ['#today','Today jumps straight back to today’s date.'],
 ['[aria-label="Previous month"]','‹ and › move to the previous or next month. In week view, they move one week at a time.'],
