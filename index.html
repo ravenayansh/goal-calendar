@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Goal calendar</title>
-<meta name="claude:search" content="A personal monthly calendar and goal tracker. Set goals to repeat each week, reach a number or finish once, tap a day to mark progress, add plans, and log accomplishments. Red wall-calendar look with colored dots for each goal. Also a habit tracker, planner, streak tracker or achievement log.">
+<title>Momentum</title>
+<meta name="claude:search" content="Momentum, a personal monthly calendar and goal tracker. Set goals to repeat each week, reach a number or finish once, tap a day to mark progress, add plans, and log accomplishments. Red wall-calendar look with colored dots for each goal. Also a habit tracker, planner, streak tracker or achievement log.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f5efe1;--ink:#3b2a1e;--soft:#7a6452;--line:#dccdae;--red:#3f6e47;--hot:#6b4a2f;--pink:#e7dcc2}
@@ -68,7 +68,8 @@ label{font-size:14px;font-weight:600;display:grid;gap:4px}
 <ul id="goals"></ul></section>
 <style>#wins li{display:flex;gap:14px;border-bottom:1px solid var(--line);padding-block:10px}#wins time{flex:0 0 92px;color:var(--soft);font-size:15px}#count{font-size:32px;color:var(--hot)}
 .cm{font:700 14px Figtree,system-ui,sans-serif;margin-left:3px;color:var(--hot)}
-.dot.fe{border-radius:50%;background:#d4a017}.xm{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2.5px solid #b3261e;color:#b3261e;font:800 20px/1 Figtree,system-ui,sans-serif;flex:none}.xm2{color:#b3261e;font:700 14px Figtree,system-ui,sans-serif;margin-left:3px}
+.dot.fe{border-radius:50%;background:#d4a017}.xm{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2.5px solid #b3261e;color:#b3261e;font:800 20px/1 Figtree,system-ui,sans-serif;flex:none}.xbtn{width:44px;height:44px;padding:0;flex:none;border-radius:50%;border:2px solid #b3261e;background:none;color:#b3261e;font:800 18px/1 Figtree,system-ui,sans-serif}.xbtn.on{background:#b3261e;color:#fff}:root[data-theme=dark] .xbtn{border-color:#ff6b5e;color:#ff6b5e}:root[data-theme=dark] .xbtn.on{background:#ff6b5e;color:#000}
+.xm2{color:#b3261e;font:700 14px Figtree,system-ui,sans-serif;margin-left:3px}
 :root[data-theme=dark] .xm{border-color:#ff6b5e;color:#ff6b5e}:root[data-theme=dark] .xm2{color:#ff6b5e}.chip{min-height:44px;padding:8px 14px;border-radius:999px;background:var(--pink)}.chip[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
 .ptsbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--red);color:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 24px #3f6e4733}
 :root[data-theme=dark] .ptsbox{box-shadow:0 0 26px #ff7a1a88}
@@ -138,7 +139,7 @@ const dayOf=ms=>key(new Date(ms));
 function missed(g,k){if(g.type==='daily')return !!g.made&&k>=dayOf(g.made)&&k<now()&&mark(g.id,k)<g.target;if(g.type==='once')return !g.doneOn&&!!g.due&&g.due===k&&k<now();return false}
 function nudgeText(goals,T){const left=goals.filter(g=>g.type==='daily'&&mark(g.id,T)<g.target).map(g=>g.name);if(left.length)return 'Still to do today: '+left.join(', ')+'.';return goals.some(g=>g.type==='daily')?'Today’s daily goals are done.':''}
 const TOUR=[
-['[aria-label="How to use this app"]','Tap ? any time to see this tour again.'],
+['[aria-label="How to use this app"]','Welcome to Momentum. Tap ? any time to see this tour again.'],
 ['#theme','Dark switches to the black and orange theme. Tap Light to go back to beige.'],
 ['#today','Today jumps straight back to today’s date.'],
 ['[aria-label="Previous month"]','‹ and › move to the previous or next month. In week view, they move one week at a time.'],
@@ -208,13 +209,13 @@ function render(){
  $('dayname').textContent=(sel===T?'Today, ':'')+fmt(sel,{weekday:sel===T?undefined:'long',day:'numeric',month:'long'});
  const fut=sel>T;let L='';$('nudge').textContent=sel===T?nudgeText(goals,T):'';
  for(const g of goals){const c=`style="--c:${col(g)}"`,nm=esc(g.name);
-  if(g.type==='once'){if(g.doneOn&&g.doneOn!==sel)continue;const on=g.doneOn===sel;L+=`<li><button class="tick ${on?'on':''}" ${c} id="t${esc(g.id)}" data-act="once" data-id="${esc(g.id)}" ${fut&&!on?'disabled':''} aria-pressed="${on}" aria-label="Finished: ${nm}">${on?'✓':(missed(g,sel)?'✗':'')}</button><span class="grow">${nm}<br><span class="soft">${on?'Finished':g.due?'Finish by '+esc(fmt(g.due,{day:'numeric',month:'short',year:'numeric'})):'Finish once'}</span></span></li>`}
+  if(g.type==='once'){if(g.doneOn&&g.doneOn!==sel)continue;const on=g.doneOn===sel;L+=`<li><button class="tick ${on?'on':''}" ${c} id="t${esc(g.id)}" data-act="once" data-id="${esc(g.id)}" ${fut&&!on?'disabled':''} aria-pressed="${on}" aria-label="Finished: ${nm}">${on?'✓':(g.xed||missed(g,sel)?'✗':'')}</button><span class="grow">${nm}<br><span class="soft">${on?'Finished':g.due?'Finish by '+esc(fmt(g.due,{day:'numeric',month:'short',year:'numeric'})):'Finish once'}</span></span>${!on?`<button class="xbtn ${g.xed?'on':''}" data-act="gxed" data-id="${esc(g.id)}" aria-pressed="${!!g.xed}" aria-label="Mark not completed: ${nm}">✗</button>`:''}</li>`}
   else if(g.type==='daily'){const v=mark(g.id,sel),ok=v>=g.target;L+=`<li style="--c:${col(g)}"><button class="tick ${ok?'on':''}" id="t${esc(g.id)}" data-act="complete" data-id="${esc(g.id)}" ${fut?'disabled':''} aria-pressed="${ok}" aria-label="Done today: ${nm}">${ok?'✓':''}</button><span class="grow">${nm}<br><span class="soft">${v} of ${g.target} today</span></span>${v?`<button id="u${esc(g.id)}" data-act="dec" data-id="${esc(g.id)}" aria-label="Take one off: ${nm}">−</button>`:''}<button id="p${esc(g.id)}" data-act="inc" data-id="${esc(g.id)}" ${fut?'disabled':''} aria-label="Add one: ${nm}">+</button></li>`}
   else{const v=mark(g.id,sel);L+=`<li><button class="tick ${v?'on':''}" ${c} id="t${esc(g.id)}" data-act="${g.type==='count'?'inc':'mark'}" data-id="${esc(g.id)}" ${fut?'disabled':''} ${g.type==='count'?`aria-label="Add one: ${nm}, ${v} so far"`:`aria-pressed="${!!v}" aria-label="Done: ${nm}"`}>${g.type==='count'?(v||'+'):v?'✓':''}</button><span class="grow">${nm}${g.type==='count'?'<br><span class="soft">Tap the circle to add one</span>':''}</span>${g.type==='count'&&v?`<button id="u${esc(g.id)}" data-act="dec" data-id="${esc(g.id)}" aria-label="Take one off: ${nm}">−</button>`:''}</li>`}}
  if(sel<T)for(const g of goals)if(g.type==='daily'&&missed(g,sel))L+=`<li><span class="xm" aria-hidden="true">✗</span><span class="grow">${esc(g.name)}<br><span class="soft">Not completed</span></span></li>`;
  for(const f of (fest?FEST.filter(f=>f[0]===sel):[]))L+=`<li><i class="dot fe" style="margin:0 14px"></i><span class="grow">${esc(f[1])}<br><span class="soft">Festival</span></span></li>`;
  for(const r of rems.filter(r=>r.yearly?r.date.slice(5)===sel.slice(5):r.date===sel))L+=r.yearly?`<li><i class=\"dot bd\" style=\"margin:0 14px 0 14px\"></i><span class=\"grow\">${esc(r.text)}<br><span class=\"soft\">Every year at ${esc(r.time)}</span></span></li>`:`<li><button class="tick ${r.done?'on':''}" style="--c:var(--hot)" id="t${esc(r.id)}" data-act="rdone" data-id="${esc(r.id)}" aria-pressed="${!!r.done}" aria-label="Done: reminder ${esc(r.text)}">${r.done?'✓':''}</button><span class="grow">${esc(r.text)}<br><span class="soft">Reminder at ${esc(r.time)}</span></span></li>`;
- for(const x of items.filter(x=>x.date===sel))L+=`<li><button class="tick ${x.done?'on':''}" id="t${esc(x.id)}" data-act="done" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Done: ${esc(x.text)}">${x.done?'✓':''}</button><button class="text" id="e${esc(x.id)}" data-act="edititem" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.text)}">${esc(x.text)}${x.time?`<br><span class="soft">${esc(x.time)}</span>`:''}</button>${!x.done&&sel<T?`<button id="m${esc(x.id)}" data-act="move" data-id="${esc(x.id)}">Move to today</button>`:''}</li>`;
+ for(const x of items.filter(x=>x.date===sel))L+=`<li><button class="tick ${x.done?'on':''}" id="t${esc(x.id)}" data-act="done" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Done: ${esc(x.text)}">${x.done?'✓':(x.xed?'✗':'')}</button><button class="text" id="e${esc(x.id)}" data-act="edititem" data-id="${esc(x.id)}" aria-label="Edit ${esc(x.text)}">${esc(x.text)}${x.time?`<br><span class="soft">${esc(x.time)}</span>`:''}</button>${!x.done?`<button class="xbtn ${x.xed?'on':''}" data-act="xed" data-id="${esc(x.id)}" aria-pressed="${!!x.xed}" aria-label="Mark not completed: ${esc(x.text)}">✗</button>`:''}${!x.done&&sel<T?`<button id="m${esc(x.id)}" data-act="move" data-id="${esc(x.id)}">Move to today</button>`:''}</li>`;
  $('day').innerHTML=(L||`<li class="soft">Nothing here yet. Set a goal, or add something below.</li>`)+(fut&&goals.length?'<li class="soft">You can mark goals once this day arrives.</li>':'');
  $('catf').innerHTML=['',...new Set(goals.map(g=>g.cat||'Other'))].map(c=>`<button class="chip" data-act="cat" data-c="${esc(c)}" aria-pressed="${catF===c}">${c||'All'}</button>`).join('');
  $('goals').innerHTML=goals.filter(g=>!catF||(g.cat||'Other')===catF).map(g=>{let a,b,t;
@@ -224,7 +225,7 @@ function render(){
   else{a=g.doneOn?1:0;b=1;t=a?'Finished '+fmt(g.doneOn,{day:'numeric',month:'short',year:'numeric'}):'Not finished yet'}
   if(g.type!=='repeat'&&g.type!=='daily'&&g.due&&a<b){const d=Math.round((dt(g.due)-dt(T))/864e5);t+=d<0?` · ${-d} ${d===-1?'day':'days'} late`:d?` · ${d} ${d===1?'day':'days'} left`:' · due today'}
   const dn=g.type==='repeat'?!!mark(g.id,T):g.type==='once'?!!g.doneOn:a>=b;
-  return`<li style="--c:${col(g)}"><div class="gh"><button class="gname" id="g${esc(g.id)}" data-act="editgoal" data-id="${esc(g.id)}">${esc(g.name)}</button>${(g.type==='once'?(!g.doneOn&&!!g.due&&g.due<T):missed(g,plus(T,-1)))?'<span class="xm" aria-label="Not completed">✗</span>':''}<button class="check ${dn?'on':''}" id="c${esc(g.id)}" data-act="complete" data-id="${esc(g.id)}" aria-pressed="${dn}" aria-label="Complete today: ${esc(g.name)}">✓</button></div><div class="bar"><i style="width:${Math.min(100,a/b*100)}%"></i></div><p class="soft">${esc(t)}</p></li>`}).join('')||'<li class="soft">No goals yet. Tap New goal to set your first one.</li>';
+  return`<li style="--c:${col(g)}"><div class="gh"><button class="gname" id="g${esc(g.id)}" data-act="editgoal" data-id="${esc(g.id)}">${esc(g.name)}</button>${(g.type==='once'?(!g.doneOn&&((!!g.due&&g.due<T)||!!g.xed)):missed(g,plus(T,-1)))?'<span class="xm" aria-label="Not completed">✗</span>':''}<button class="check ${dn?'on':''}" id="c${esc(g.id)}" data-act="complete" data-id="${esc(g.id)}" aria-pressed="${dn}" aria-label="Complete today: ${esc(g.name)}">✓</button></div><div class="bar"><i style="width:${Math.min(100,a/b*100)}%"></i></div><p class="soft">${esc(t)}</p></li>`}).join('')||'<li class="soft">No goals yet. Tap New goal to set your first one.</li>';
  const W=items.filter(x=>x.done).map(x=>({date:x.date,text:x.text,note:x.note})).concat(goals.filter(g=>g.doneOn).map(g=>({date:g.doneOn,text:g.name,goal:1}))).sort((a,b)=>b.date.localeCompare(a.date));
  const q=$('find').value.trim().toLowerCase(),R=W.filter(w=>w.text.toLowerCase().includes(q)),y=mon.slice(0,4),c=W.filter(w=>w.date.startsWith(y)).length;
  $('count').textContent=c;$('countnote').textContent=`${c===1?'Thing':'Things'} done in ${y}`;
@@ -276,6 +277,8 @@ const ACT={theme:b=>{const d=document.documentElement,on=d.dataset.theme!=='dark
  tut:()=>startTour(),
  tnext:()=>{ti++;showTour()},
  tskip:()=>endTour(),
+ xed:b=>{const x=docs.get(b.dataset.id);put(b.dataset.id,{...x,xed:!x.xed})},
+ gxed:b=>{const g=docs.get(b.dataset.id);put(b.dataset.id,{...g,xed:!g.xed})},
  undo:()=>{const f=undo;$('toast').hidden=true;undo=null;f?.()},more:()=>{shown+=40;render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b)});
 $('grid').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(n){e.preventDefault();go(plus(sel,n));$('d'+sel)?.focus()}});
