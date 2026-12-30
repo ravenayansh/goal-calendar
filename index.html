@@ -32,7 +32,7 @@ header h1.grow{font-size:clamp(30px,7.5vw,44px);overflow-wrap:normal;word-break:
 header :focus-visible{outline-color:#fff}#status{background:var(--pink);padding-block:10px;font-size:15px}
 </style>
 <header><div class="wrap row"><h1 class="grow" id="month" aria-live="polite">Calendar</h1>
-<button id="theme" data-act="theme" aria-pressed="false">Dark</button><button id="today" data-act="today">Today</button><button id="prev" data-act="prev" aria-label="Previous month">‹</button><button id="next" data-act="next" aria-label="Next month">›</button></div></header>
+<button data-act="tut" aria-label="How to use this app">?</button><button id="theme" data-act="theme" aria-pressed="false">Dark</button><button id="today" data-act="today">Today</button><button id="prev" data-act="prev" aria-label="Previous month">‹</button><button id="next" data-act="next" aria-label="Next month">›</button></div></header>
 <div id="status" role="status"><div class="wrap">Loading your calendar…</div></div>
 <style>
 .top{display:grid;gap:28px;padding-block:14px 32px}@media(min-width:860px){.top{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;padding-top:24px}}
@@ -78,6 +78,7 @@ label{font-size:14px;font-weight:600;display:grid;gap:4px}
 .ptsinfo .rw{font-weight:700;font-size:17px;margin-top:6px}
 .ptsbox button.main{background:#fff!important;color:var(--red)!important;margin-top:8px}
 :root[data-theme=dark] .ptsbox button.main{background:#fff!important;color:#000!important;box-shadow:0 0 14px #ffffffaa!important}
+#tut{max-width:min(520px,calc(100vw - 24px))}#tut h3{font:800 22px/1.1 'Big Shoulders Display',Impact,sans-serif;margin:16px 0 4px}#tut dl{margin:0}#tut dt{font-weight:700;margin-top:8px}#tut dd{margin:2px 0 0;color:var(--soft)}
 .sumul{display:grid;gap:0}.sumul li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line)}
 #heat i{display:block;aspect-ratio:1;border-radius:3px;background:var(--pink)}
 .remf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end;margin-top:14px}.remf .main{min-height:44px}
@@ -117,6 +118,43 @@ dialog form{display:grid;gap:14px}fieldset{border:0;padding:0;margin:0}legend{fo
 <dialog id="itemdlg" aria-labelledby="itemhead"><form id="itemform"><h2 id="itemhead">Edit entry</h2>
 <label>What<input id="itext" maxlength="200" required autocomplete="off"></label><label>Date<input id="idate" type="date" required></label><label>Time, optional<input id="itime" type="time"></label><label>Note, optional<textarea id="inote" rows="2" maxlength="300" style="width:100%;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"></textarea></label>
 <div class="row"><button class="main grow">Save</button><button type="button" id="icancel" data-act="close">Cancel</button><button type="button" class="plain" id="idel" data-act="delitem">Delete</button></div></form></dialog>
+<dialog id="tut" aria-labelledby="tuth"><h2 id="tuth">How to use Goal calendar</h2>
+<p class="soft">Open this guide any time with the ? button at the top.</p>
+<h3>Top bar</h3><dl>
+<dt>?</dt><dd>Opens this guide.</dd>
+<dt>Dark / Light</dt><dd>Switches between the beige and the black dark theme.</dd>
+<dt>Today</dt><dd>Jumps back to today.</dd>
+<dt>‹ and ›</dt><dd>Move to the previous or next month, or week in week view.</dd></dl>
+<h3>Calendar</h3><dl>
+<dt>Tap a date</dt><dd>Shows that day's goals, plans, reminders, and festivals below.</dd>
+<dt>Dots</dt><dd>Round dots are goals, squares are plans, gold dots are festivals, and small squares are yearly dates. A ✓ after the number means everything that day is done.</dd>
+<dt>Festivals on / off</dt><dd>Shows or hides festival dates.</dd>
+<dt>Week view / Month view</dt><dd>Switches between one week and the whole month.</dd></dl>
+<h3>Today's list</h3><dl>
+<dt>Round ✓</dt><dd>Marks a goal done for that day, or ticks off a plan or reminder.</dd>
+<dt>+ and −</dt><dd>Add or take off reps for a goal with a daily amount.</dd>
+<dt>Add to this day</dt><dd>Type a plan, add an optional time and note, then tap Plan it. I did it adds it already done.</dd>
+<dt>Move to today</dt><dd>Appears on unfinished plans from past days. Moves them to today.</dd></dl>
+<h3>Goals</h3><dl>
+<dt>New goal</dt><dd>Choose a type: repeat every week (set the days), reach a number, the same amount every day (such as 15 pushups), or finish once with an optional due date. Pick a category and color.</dd>
+<dt>✓ on a goal card</dt><dd>Marks that goal done for today. For number goals it fills today up to the target.</dd>
+<dt>Tap a goal name</dt><dd>Edit or delete the goal.</dd>
+<dt>Category chips</dt><dd>Show only goals in that category.</dd></dl>
+<h3>Points and rewards</h3><dl>
+<dt>Points</dt><dd>Each completed goal earns 1 point.</dd>
+<dt>Claim reward</dt><dd>Every 10 points unlocks a reward. Tap Claim reward when it appears.</dd>
+<dt>Edit rewards</dt><dd>Write your own rewards, one per line.</dd></dl>
+<h3>Reminders</h3><dl>
+<dt>Add reminder</dt><dd>Enter the text, date, and time. Tick Repeat every year for birthdays and anniversaries.</dd>
+<dt>Tap a reminder</dt><dd>Edit it. The round ✓ marks it done.</dd>
+<dt>Delete</dt><dd>Removes the reminder. You can undo right after.</dd></dl>
+<h3>Insights and backup</h3><dl>
+<dt>Insights</dt><dd>Shows this week's summary, a year heat map, and your yearly dates. Copy summary shares the week's results.</dd>
+<dt>Copy calendar file</dt><dd>Copies your reminders, yearly dates, and festivals. Paste into a text file named calendar.ics and open it on your phone to import.</dd>
+<dt>Create backup, Copy, Restore</dt><dd>Save everything as text. Restore brings it back; tap Restore twice to confirm.</dd></dl>
+<h3>Accomplishments</h3><dl>
+<dt>Search</dt><dd>Find finished plans and goals by name.</dd></dl>
+<div class="row" style="margin-top:16px;justify-content:flex-end"><button class="main" data-act="close">Got it</button></div></dialog>
 <div id="toast" class="row" role="status" hidden></div>
 <script>
 {
@@ -231,6 +269,7 @@ const ACT={theme:b=>{const d=document.documentElement,on=d.dataset.theme!=='dark
  cpics:()=>{const e=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const dd=(d,t)=>d.replace(/-/g,'')+(t?'T'+t.replace(':','')+'00':'');const st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Goal calendar//EN'];all('reminder').forEach(r=>{L.push('BEGIN:VEVENT','UID:'+r.id+'@goal-calendar','DTSTAMP:'+st,'DTSTART:'+dd(r.date,r.time||'09:00'),'SUMMARY:'+e(r.text));if(r.yearly)L.push('RRULE:FREQ=YEARLY');L.push('END:VEVENT')});FEST.forEach(([d,n],i)=>L.push('BEGIN:VEVENT','UID:fest'+i+'@goal-calendar','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+d.replace(/-/g,''),'SUMMARY:'+e(n),'END:VEVENT'));L.push('END:VCALENDAR');const txt=L.join('\r\n');navigator.clipboard.writeText(txt).then(()=>msg('Copied. Paste it into a text file named calendar.ics, then open it on your phone to import.')).catch(()=>msg('Could not copy here. Try again in a regular browser tab.'))},
  claim:()=>{const st=docs.get('settings')||{};put('settings',{...st,kind:'settings',claimed:(st.claimed||0)+1});note('Reward claimed. Enjoy it!')},
  saverw:()=>{const st=docs.get('settings')||{},rw=$('rw').value.split('\n').map(x=>clean(x.trim())).filter(Boolean).slice(0,30);put('settings',{...st,kind:'settings',rewards:rw.length?rw:DEF_RW});note('Rewards saved.')},
+ tut:()=>$('tut').showModal(),
  undo:()=>{const f=undo;$('toast').hidden=true;undo=null;f?.()},more:()=>{shown+=40;render()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act](b)});
 $('grid').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(n){e.preventDefault();go(plus(sel,n));$('d'+sel)?.focus()}});
@@ -259,6 +298,7 @@ async function connect(){
 }
 try{if(localStorage.getItem('goal-theme')==='dark'){document.documentElement.dataset.theme='dark';$('theme').setAttribute('aria-pressed','true');$('theme').textContent='Light'}}catch{}
 try{if(localStorage.getItem('goal-fest')==='off'){fest=false;$('fest').textContent='Festivals off'}}catch{}
+try{if(!localStorage.getItem('goal-tut')){localStorage.setItem('goal-tut','1');$('tut').showModal()}}catch{}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({sel,mon,text:$('addtext').value,time:$('addtime').value,find:$('find').value,edit,goal:$('goaldlg').open?goalVals():null,item:$('itemdlg').open?{text:$('itext').value,date:$('idate').value,time:$('itime').value}:null}));
 const start=d=>{if(d?.sel){sel=d.sel;mon=d.mon;$('addtext').value=d.text||'';$('addtime').value=d.time||'';$('find').value=d.find||'';if(d.goal)goalForm(d.edit,d.goal);if(d.item)itemForm(d.edit,d.item)}render();connect()};
