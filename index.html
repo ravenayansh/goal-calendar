@@ -69,7 +69,15 @@ label{font-size:14px;font-weight:600;display:grid;gap:4px}
 <style>#wins li{display:flex;gap:14px;border-bottom:1px solid var(--line);padding-block:10px}#wins time{flex:0 0 92px;color:var(--soft);font-size:15px}#count{font-size:32px;color:var(--hot)}
 .cm{font:700 14px Figtree,system-ui,sans-serif;margin-left:3px;color:var(--hot)}
 .dot.fe{border-radius:50%;background:#d4a017}.chip{min-height:44px;padding:8px 14px;border-radius:999px;background:var(--pink)}.chip[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
-.ptsbox{background:var(--pink);border-radius:14px;padding:16px;display:grid;gap:8px}.ptsbox .big{font-size:48px;color:var(--red)}#pts .bar{margin-block:4px}
+.ptsbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--red);color:#fff;border-radius:18px;padding:18px;box-shadow:0 8px 24px #3f6e4733}
+:root[data-theme=dark] .ptsbox{box-shadow:0 0 26px #ff7a1a88}
+.ring{width:108px;height:108px;border-radius:50%;background:conic-gradient(#fff var(--p),#ffffff40 0);display:grid;place-items:center}
+.ring span{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;font:800 40px/1 'Big Shoulders Display',Impact,sans-serif;color:#fff}
+.pips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}.pips i{width:12px;height:12px;border-radius:50%;background:#ffffff40}.pips i.on{background:#fff}
+.ptsinfo h3{font:800 28px/1 'Big Shoulders Display',Impact,sans-serif;margin:0 0 4px;color:#fff}.ptsinfo p{margin:2px 0;font-size:15px}
+.ptsinfo .rw{font-weight:700;font-size:17px;margin-top:6px}
+.ptsbox button.main{background:#fff!important;color:var(--red)!important;margin-top:8px}
+:root[data-theme=dark] .ptsbox button.main{background:#fff!important;color:#000!important;box-shadow:0 0 14px #ffffffaa!important}
 .sumul{display:grid;gap:0}.sumul li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line)}
 #heat i{display:block;aspect-ratio:1;border-radius:3px;background:var(--pink)}
 .remf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end;margin-top:14px}.remf .main{min-height:44px}
@@ -185,7 +193,8 @@ function render(){
  const st=docs.get('settings')||{},rwl=st.rewards||DEF_RW,claimed=st.claimed||0;
  const pts=goals.reduce((n,g)=>{if(g.type==='once')return n+(g.doneOn?1:0);if(g.type==='count')return n+(total(g.id)>=g.target?1:0);const ds=all('marks').filter(m=>m.goal===g.id).reduce((a,m)=>a+Object.values(m.days||{}).filter(v=>g.type==='daily'?v>=g.target:v>0).length,0);return n+ds},0);
  const earned=Math.floor(pts/10),unc=Math.max(0,earned-claimed),nextRw=rwl[claimed%rwl.length]||'A reward of your choice';
- $('pts').innerHTML=`<div class="ptsbox"><div class="row" style="justify-content:space-between;align-items:baseline"><span class="soft">Your points</span><span class="num big">${pts}</span></div><div class="bar"><i style="width:${pts%10*10}%"></i></div><p class="soft">${10-pts%10} to your next reward</p>${unc?`<div class="row" style="flex-wrap:wrap"><span class="grow"><b>Reward ready:</b> ${esc(nextRw)}</span><button class="main" data-act="claim">Claim reward</button></div>`:''}</div>`;
+ const fill=pts%10||(pts&&unc?10:0);
+ $('pts').innerHTML=`<div class="ptsbox"><div class="ring" style="--p:${fill*10}%"><span>${pts}</span></div><div class="ptsinfo"><h3>Points</h3><div class="pips">${Array.from({length:10},(_,i)=>`<i class="${i<fill?'on':''}"></i>`).join('')}</div>${unc?`<p class="rw">Reward unlocked: ${esc(nextRw)}</p><button class="main" data-act="claim">Claim reward</button>`:`<p>${10-fill} more to your next reward</p>`}</div></div>`;
  $('rw').value=(st.rewards||DEF_RW).join('\n');
  const wkD=[...Array(7)].map((_,i)=>plus(monday(T),i)),doneOf=k=>goals.reduce((n,g)=>n+(g.type==='once'?(g.doneOn===k?1:0):(mark(g.id,k)>0?1:0)),0)+items.filter(x=>x.date===k&&x.done).length;
  const wkI=items.filter(x=>wkD.includes(x.date)),sl=[`${wkD.reduce((n,k)=>n+doneOf(k),0)} things checked off`,`${wkI.filter(x=>x.done).length} of ${wkI.length} plans done`];
