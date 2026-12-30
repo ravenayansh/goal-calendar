@@ -108,7 +108,9 @@ dialog form{display:grid;gap:14px}fieldset{border:0;padding:0;margin:0}legend{fo
 <div id="toast" class="row" role="status" hidden></div>
 <script>
 {
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const BAD=/\b(fuck\w*|shit\w*|bitch\w*|asshole\w*|ass|bastard\w*|dick|dicks|piss\w*|cunt\w*|slut\w*|whore\w*|cock|pussy|bollocks|wanker\w*|motherfucker\w*|madarchod\w*|behenchod\w*|bhenchod\w*|bhosdi\w*|chutiy\w*|gaand\w*|randi\w*)\b/gi;
+const clean=s=>String(s).replace(BAD,w=>w[0]+'*'.repeat(w.length-1));
+const $=i=>document.getElementById(i),esc=s=>clean(String(s??'')).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const COL=['#4f9a58','#b07a4a','#9aae5a','#d4a574','#3f9f80','#e0bd82'],col=g=>COL[g.color|0]||COL[0];
 const p2=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const dt=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)},plus=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
@@ -187,8 +189,8 @@ function render(){
 function kinds(){const t=$('gtype').value,q=t==='count'||t==='daily';$('gweekL').hidden=t!=='repeat';$('gtargetL').hidden=!q;$('gtargetT').textContent=t==='daily'?'Amount each day':'Number to reach';$('gdueL').hidden=t==='repeat'||t==='daily';$('gtarget').required=q;$('gtarget').disabled=!q}
 function goalForm(id,v){const g=v||docs.get(id)||{};edit=id;$('goalhead').textContent=id?'Edit goal':'New goal';$('gname').value=g.name||'';$('gtype').value=g.type||'repeat';$('gtype').disabled=!!id;$('gweek').value=g.week||3;$('gtarget').value=g.target||10;$('gdue').value=g.due||'';$('gcat').value=g.cat||'Other';const c=g.color??all('goal').length%COL.length;document.querySelector(`[name=gc][value="${c}"]`).checked=true;$('gdel').hidden=!id;kinds();$('goaldlg').showModal()}
 function itemForm(id,v){const x=v||docs.get(id);if(!x)return;edit=id;$('inote').value=x.note||'';$('itemhead').textContent=x.kind==='reminder'?'Edit reminder':'Edit entry';$('itext').value=x.text;$('idate').value=x.date;$('itime').value=x.time||'';$('itemdlg').showModal()}
-const goalVals=()=>({name:$('gname').value.trim(),cat:$('gcat').value,type:$('gtype').value,week:+$('gweek').value,target:Math.max(1,Math.round(+$('gtarget').value)||1),due:$('gtype').value==='repeat'?'':$('gdue').value,color:+document.querySelector('[name=gc]:checked').value});
-function addItem(done){const t=$('addtext').value.trim();if(!t)return $('addtext').focus();if(!ready)return note('Still loading. Try again in a moment.');const v={kind:'item',text:t,date:sel,time:$('addtime').value,done,made:Date.now()};$('add').reset();put(nid('i'),v)}
+const goalVals=()=>({name:clean($('gname').value.trim()),cat:$('gcat').value,type:$('gtype').value,week:+$('gweek').value,target:Math.max(1,Math.round(+$('gtarget').value)||1),due:$('gtype').value==='repeat'?'':$('gdue').value,color:+document.querySelector('[name=gc]:checked').value});
+function addItem(done){const t=$('addtext').value.trim();if(!t)return $('addtext').focus();if(!ready)return note('Still loading. Try again in a moment.');const v={kind:'item',text:clean(t),date:sel,time:$('addtime').value,done,made:Date.now()};$('add').reset();put(nid('i'),v)}
 function go(k){sel=k;mon=k.slice(0,7);render()}
 function shift(n){if(view==='week'){sel=plus(sel,7*n);mon=sel.slice(0,7);return render()}const d=new Date(+mon.slice(0,4),+mon.slice(5)-1+n,1);mon=key(d).slice(0,7);sel=now().startsWith(mon)?now():mon+'-01';render()}
 const ACT={theme:b=>{const d=document.documentElement,on=d.dataset.theme!=='dark';on?d.dataset.theme='dark':delete d.dataset.theme;b.setAttribute('aria-pressed',on);b.textContent=on?'Light':'Dark';try{localStorage.setItem('goal-theme',on?'dark':'light')}catch{}},today:()=>go(now()),prev:()=>shift(-1),next:()=>shift(1),pick:b=>go(b.dataset.k),
@@ -213,8 +215,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 $('grid').addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(n){e.preventDefault();go(plus(sel,n));$('d'+sel)?.focus()}});
 $('add').addEventListener('submit',e=>{e.preventDefault();addItem(false)});$('find').addEventListener('input',()=>{shown=40;render()});$('gtype').addEventListener('change',kinds);
 $('goalform').addEventListener('submit',e=>{e.preventDefault();const v=goalVals();if(!v.name)return $('gname').focus();const id=edit;$('goaldlg').close();put(id||nid('g'),{doneOn:'',made:Date.now(),...(docs.get(id)||{}),...v,kind:'goal'})});
-$('itemform').addEventListener('submit',e=>{e.preventDefault();const t=$('itext').value.trim();if(!t)return;$('itemdlg').close();put(edit,{...docs.get(edit),text:t,date:$('idate').value,time:$('itime').value,note:$('inote').value.trim()})});
-$('remform').addEventListener('submit',e=>{e.preventDefault();const t=$('rtext').value.trim();if(!t)return;if(!ready)return note('Still loading. Try again in a moment.');const d=$('rdate').value,tm=$('rtime').value,yr=$('ryear').checked;$('remform').reset();$('rdate').value=d;put(nid('r'),{kind:'reminder',text:t,date:d,time:tm,done:false,yearly:yr,made:Date.now()})});
+$('itemform').addEventListener('submit',e=>{e.preventDefault();const t=$('itext').value.trim();if(!t)return;$('itemdlg').close();put(edit,{...docs.get(edit),text:clean(t),date:$('idate').value,time:$('itime').value,note:clean($('inote').value.trim())})});
+$('remform').addEventListener('submit',e=>{e.preventDefault();const t=$('rtext').value.trim();if(!t)return;if(!ready)return note('Still loading. Try again in a moment.');const d=$('rdate').value,tm=$('rtime').value,yr=$('ryear').checked;$('remform').reset();$('rdate').value=d;put(nid('r'),{kind:'reminder',text:clean(t),date:d,time:tm,done:false,yearly:yr,made:Date.now()})});
 setInterval(()=>{if(ready)render()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 $('gcolors').innerHTML=COL.map((c,i)=>`<label><input type="radio" name="gc" id="gc${i}" value="${i}" aria-label="${['Green','Coffee','Olive','Latte','Forest','Sand'][i]}"><span style="--c:${c}"></span></label>`).join('');
